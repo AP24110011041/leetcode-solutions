@@ -1,0 +1,55 @@
+# 1308. Smallest String With Swaps
+  
+<br>**Problem:** https://leetcode.com/problems/smallest-string-with-swaps/<br>
+
+**Difficulty:** Medium<br>
+**Topics:** Array, Hash Table, String, Depth-First Search, Breadth-First Search, Union-Find, Sorting<br>
+**Language:** python3<br>
+**Status:** Accepted<br>
+**Submitted:** 2026-12-02 23:03 local time
+
+**Runtime:** 74 ms (beats 99.30579999999998%)
+**Memory:** 45.2 MB (beats 76.0417%)
+
+
+<!-- leetgit:submissionId=2208107640 codeHash=71f9f8b0ba749965048f0f877096622feb418b3d27b522e58f5752d407aa5671 notesHash=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 -->
+
+## Solution
+
+```python3
+class DSU:
+    def __init__(self, n: int):
+        self.parent = list(range(n))
+        self.rank = [0] * n
+
+    def find(self, x: int) -> int:
+        parent = self.parent
+        while parent[x] != x:
+            parent[x] = x = parent[parent[x]]
+        return x
+
+    def union(self, x: int, y: int) -> None:
+        x, y = self.find(x), self.find(y)
+        if x == y:
+            return
+        if self.rank[x] < self.rank[y]:
+            x, y = y, x
+        self.parent[y] = x  # lower tree goes under the higher one
+        if self.rank[x] == self.rank[y]:
+            self.rank[x] += 1
+
+
+class Solution:
+    def smallestStringWithSwaps(self, s: str, pairs: list[list[int]]) -> str:
+        dsu = DSU(len(s))
+        for x, y in pairs:
+            dsu.union(x, y)
+
+        root = list(map(dsu.find, range(len(s))))  # root[i]: the root of i's group
+        letters = defaultdict(list)  # letters[root]: the letters of its group
+        for r, ch in zip(root, s):
+            letters[r].append(ch)
+        for chars in letters.values():
+            chars.sort(reverse=True)  # the smallest letter ends on top
+        return ''.join(letters[r].pop() for r in root)
+```
